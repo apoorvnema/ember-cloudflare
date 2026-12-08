@@ -192,11 +192,13 @@ Before a release with big changes, Ember may publish betas of it, such as `v0.5.
 [releases page](https://github.com/NYLLON-SOFTWARE/ember-cloudflare/releases), marked as
 pre-releases, for trying what's coming. Nobody gets one without asking: Update Ember brings a copy
 releases alone, and a copy whose update script predates betas, as Ember 0.4.2's and earlier do,
-doesn't see them at all. While a beta is out ahead of the newest release, General offers it to an
-Ember on the newest release, in a reddish box of its own under the Ember card, since a beta is
-experimental: **Ember 0.6 beta 1 is out to try**, with its notes and how to try it. Admin on the rail
-has no dot for it. To know, the Worker asks GitHub for Ember's tags as `git ls-remote` does, with its
-check for the latest release, telling it nothing but the version it is.
+doesn't see them at all. While a beta is out ahead of the newest release, General offers it to any
+Ember it's newer than, in a reddish box of its own under the Ember card, since a beta is
+experimental: **Ember 0.6 beta 1 is out to try**, with its notes and how to try it. The box is there
+beside a release to update to, so that a new beta isn't missed, but not on an earlier beta no release
+has passed, whose card says the new beta is available, as Update Ember brings it. Admin on the rail
+has no dot for the box. To know, the Worker asks GitHub for Ember's tags as `git ls-remote` does,
+with its check for the latest release, telling it nothing but the version it is.
 
 To try a beta:
 
@@ -207,13 +209,15 @@ To try a beta:
   `pnpm build`, which `pnpm dev` serves the app from, `pnpm dev`, and `pnpm seed` for a community
   to try it in, as [Development](development.md#getting-started) says.
 - On a copy you have: run its beta workflow, **Update Ember to its newest beta**, from the Actions
-  tab, and merge the pull request it opens. For a copy the deploy told the Worker about, General's
-  **Open GitHub action to try it** opens the workflow on GitHub, where **Run workflow** runs it, or,
-  while the copy hasn't the workflow, **Add GitHub action to try betas** opens GitHub's editor with
-  Ember's filled in, `apps/worker/scripts/update-ember-beta.yml`, for you to commit. It runs the update
-  script from Ember's newest release or beta rather than the copy's own, so it works however old the
-  copy is. Update Ember's **Take Ember's newest beta** box, in the workflow Ember has had since 0.5
-  beta 1, does the same with the copy's own script. Elsewhere, as on GitLab, run the beta's script in a
+  tab, and merge the pull request it opens. As it opens that, the run closes any update still open
+  for an earlier version, deleting its branch, which turns its release down, as closing it would.
+  For a copy the deploy told the Worker about, General's **Open GitHub action to try it** opens the
+  workflow on GitHub, where **Run workflow** runs it, or, while the copy hasn't the workflow,
+  **Add GitHub action to try betas** opens GitHub's editor with Ember's filled in,
+  `apps/worker/scripts/update-ember-beta.yml`, for you to commit. It runs the update script from
+  Ember's newest release or beta rather than the copy's own, so it works however old the copy is.
+  Update Ember's **Take Ember's newest beta** box, in the workflow Ember has had since 0.5 beta 1,
+  does the same with the copy's own script. Elsewhere, as on GitLab, run the beta's script in a
   clone of the copy, and push the branch it makes:
 
   ```sh
@@ -232,10 +236,11 @@ A copy that runs a beta is offered the betas after it, then the release, each as
 any update's, and from then on releases alone, until it asks for a beta again. A pull request for a
 beta it asked for stays open until a release passes it. Its General says it's a beta, ahead of the
 newest release, and the newest beta until a later one is out, which it says is available, then the
-release, as Admin's dot does. General learned of betas in 0.5 beta 2, so 0.5 beta 1's says nothing of
-the betas after it, though Update Ember and the beta workflow bring them. A beta's migrations count as
-released ones, so a copy goes from beta to beta to release as it does from release to release, and
-reverting a beta's update leaves tables the release before it still works with.
+release, as Admin's dot does, beside the box for any beta out ahead of it. General learned of betas
+in 0.5 beta 2, so 0.5 beta 1's says nothing of the betas after it, though Update Ember and the beta
+workflow bring them. A beta's migrations count as released ones, so a copy goes from beta to beta to
+release as it does from release to release, and reverting a beta's update leaves tables the release
+before it still works with.
 
 ### The build's token
 
@@ -452,19 +457,45 @@ While it's on, the sign-in page offers Member? Sign in with Memberful under its 
 active subscription, or the all access pass, signs in as the person their Memberful account is
 linked to, or else joins as a new member, in every open room, and goes on from a welcome page where
 they choose their photo, name and username, which starts as their name in lowercase letters and
-numbers. Everyone else joins and signs in as before. Accounts are linked by the Memberful site and the member's id there, never by email
-address, since Memberful lets anyone register an address without proving it's theirs: someone new
-whose Memberful email address someone here has already is turned away, and asked to sign in with
-their password. At another address, even the same site's, every member would be someone new, so
-once anyone has signed in with Memberful, Set up Memberful keeps the site, asking only for its keys,
-and a `MEMBERFUL_URL` should keep it too. Turning Memberful off stops anyone new joining with it, but
+numbers. Everyone else joins and signs in as before. Accounts are linked by the Memberful site and
+the member's id there, not by email address, since Memberful lets anyone register an address without
+proving it's theirs: someone new whose Memberful email address someone here has already is turned
+away, and asked to sign in with their password, unless a code Ember emailed proved the address theirs,
+below. At another address, even the same site's, every member would be someone new, so once anyone
+has signed in with Memberful, Set up Memberful keeps the site, asking only for its keys, and a
+`MEMBERFUL_URL` should keep it too. Turning Memberful off stops anyone new joining with it, but
 whoever signed in with it has no password, so they keep signing in with it, and the sign-in page
 keeps offering it, while Ember has the keys.
 
+While Ember can send email, below, and has the custom app's API key, which Set up Memberful always
+has, and the deployment's secrets have as `MEMBERFUL_API_KEY`, Sign in with Memberful asks for the
+member's email address on the sign-in page itself, rather than sending them to Memberful's page. Email
+me a code emails that address an 8-digit code once Memberful's admin API finds a member with it, and
+the code signs them in as Memberful's page does. It works as a password reset's does: for 15 minutes,
+5 tries and only until a newer one is sent, each try counting against sign-in's limit, and Ember emails
+an address at most 3 times an hour, counting the other emails it sends it. Turnstile checks each ask
+while Ember has its keys, and until then each network can ask for 10 codes an hour. The page says the
+same whether or not Memberful has a member with the address, and Ember asks Memberful who has it again
+only once the code is right. Under the form, Prefer Memberful's page? Continue with Memberful signs in
+there instead. Memberful's documentation doesn't name the admin API's query for a member by email
+address, so Ember finds it in the API's schema, and emails no codes, saying why in the Worker's logs,
+should the schema stop having exactly one.
+
+Since the code proves the address is the member's, it also signs in someone here who proved the
+address theirs too, by joining with an invitation or Email domain's link, which Ember emailed to it,
+and hasn't changed it since: their Memberful account is connected to theirs, as connecting it from
+their profile does, below, so their membership counts as anyone's from then on, and they keep their
+password. Anyone else here with the address is asked for their password instead, as on Memberful's
+page: an administrator, who connects Memberful from their profile, and someone whose address nothing
+proved, such as one who joined with the join link, where anyone can type a colleague's address. Only a
+member with an active membership is connected this way, and never to an account connected to another
+member of the site already.
+
 Members only, under Memberful, keeps Ember to the site's members: the sign-in page offers Sign in
-with Memberful in place of its form, Open, the join link and signing in with just a name are off,
-and only administrators and the people they invite sign in with a password, who need no membership.
-Sessions people have go on, and turning it off brings the other ways and passwords back.
+with Memberful in place of its form, asking for a code itself while Ember emails them, Open, the join
+link and signing in with just a name are off, and only administrators and the people they invite sign
+in with a password, who need no membership. Sessions people have go on, and turning it off brings the
+other ways and passwords back.
 
 While Memberful is members only, someone with an account from before connects their Memberful
 account to it with their password: from the Memberful section of their profile, or as they sign in
@@ -473,6 +504,16 @@ signed in as themselves, and from then on they sign in with Memberful, and their
 as anyone's. A connection is good for one try within ten minutes, and a new password, theirs or a
 reset, forgets the ones the old one started. Administrators, and the people they invite, can connect
 one too, and sign in either way.
+
+While Ember emails codes to sign in with, above, the profile's Memberful section asks for one too:
+with their password, Email me a code emails the address their Memberful account has, their own to
+begin with, a code that connects that account to theirs on the profile itself, keeping them signed
+in, and Prefer Memberful's page? Connect there connects on Memberful's page instead. It works as the
+sign-in page's code does, for 15 minutes and 5 tries, emailed only once Memberful finds a member with
+the address, and the section says the same whether or not it does. Each network can ask for 10 an
+hour, whether or not Ember has Turnstile's keys, since nothing checks the profile's asks. A code works
+only for the person who asked for it, with the address it went to, and while their password is the
+one they gave: a new one, theirs or a reset, forgets it.
 
 The Memberful section of a profile names the account that's connected, as Memberful describes it,
 and Disconnect Memberful, with their password, unlinks it and ends their other sessions, as a new
@@ -646,7 +687,8 @@ with [Cloudflare Email Service](https://developers.cloudflare.com/email-service/
 binds as `EMAIL`. Under Email, in Workspace settings' Membership, Set up email walks an administrator
 through either, then the From address Ember's email comes from, under the community's name unless it
 names another, and sends them a test email as it finishes, so that it checks itself. Turning
-on Email domain, or Invite by email's Set up email, opens it too while Ember can't send email. Stop
+on Email domain, or Invite by email's Set up email, opens it too while Ember can't send email, as
+does Memberful's card while its members would sign in with a code Ember emails them. Stop
 sending email, beside it, takes the From address away, after which Ember emails nothing until email is
 set up again.
 
@@ -845,8 +887,10 @@ question, @ember's note says they can pick another.
 
 Mention @ember in a room or a thread, or write to it in a DM, and it answers there: in the thread when
 it's asked in one, typing while its model answers. It reads the thread, its first message and latest 50
-replies, or else the room's latest 20 messages, each after its writer's name, at most about 40,000
-characters of them, and sends them through AI Gateway to the model, whose provider reads them. Its
+replies, after the room's 10 messages before it, which show what led to the thread, such as the
+question an answer it's under was asked, or else the room's latest 20 messages, each after its writer's
+name, at most about 40,000 characters of them, a thread's own first, and sends them through AI Gateway
+to the model, whose provider reads them. Its
 answer is a message of its own, in Markdown: links, bold, strikethrough, lists, quotes, code blocks and
 tables show as they do in people's messages, as do emoji, which it's told to write as themselves rather
 than by names such as :tada:, the pictures it links to show in a card under it, and its first web link
@@ -867,24 +911,35 @@ also turn on the gateway's
 dashboard, to check the questions, with the messages @ember reads, or the answers. When either blocks
 one, @ember's note says which, and that an administrator can change what it blocks there.
 
-For what was written before the messages it reads, @ember can search the room it's asked in, a tool
-Ember runs for it: its model answers with a call of the tool in place of an answer, Ember runs the
-search and asks the model again with what it found, and the model answers, or searches again. A search
-finds the room's messages that have every word the model gives, its threads' too, as Ember's search
-does for someone in the room, and never another room's, so an answer holds nothing its readers couldn't
-find themselves. It answers the newest 10 but those @ember was given with the question, which would
-only crowd out what's older, each with when it was written,
-who wrote it and at most 600 characters of what it says, which the model's provider reads as it does
-the conversation. An answer makes at most 5 such calls, then the model is told to answer with what it
-has, and they share the answer's limit of tokens, so a model that spends them all searching is cut
-short as any other answer is. Claude, GPT and Grok, the models the models file lists, are given the
-search, with nothing to turn on; Workers AI's models aren't, nor is a model kept from before Ember
-offered its own, or a test question, and a model that stops taking the tool is asked
-again without it: one refused only once it has searched answers without it, told what its searches
-found, in the tokens, and with the web searches and pages, the answer has left. Each call has the model read the conversation again, so an answer that searches costs
-that many more tokens read. A picture or a link that only a search found shows as a link, as the rule
-above has it, since the card and the preview are only of addresses in the messages @ember read with
-the question.
+For more of the room than the messages it reads, @ember has three tools Ember runs for it in the room
+it's asked in: its model answers with a call of one in place of an answer, Ember runs it and asks the
+model again with what it came to, and the model answers, or calls again. The search finds the room's
+messages, its threads' too, that have every word the model gives, or that someone it names wrote, or
+both, as Ember's search does for someone in the room. It knows someone by the name they have or by the
+one a message @ember was given or read gives them, which they may have changed since, and answers the
+newest 10 but those @ember was given with the question, which would only crowd out what's older, at most
+600 characters of each. Reading the room answers 40 of its messages at a time, oldest first: those
+before the question, or before the thread it's asked in, which take in what @ember was given, so that
+the model learns their ids, or those before or after a message the model names, at most 2,000 characters
+of each, with where to read on. Reading a thread answers the message it's under and its newest 40
+replies, or the 40 before a reply the model names, of the thread @ember is asked in or of a message the
+model names. Each message comes with when it was written, its id, which the tools take, the thread it's
+a reply in or how many replies its own has, who wrote it and what it says, which the model's provider
+reads as it does the conversation. None of them reads another room, and an id finds only the room's own
+messages, so an answer holds nothing its readers couldn't find themselves. An answer's calls of them
+read at most 80,000 characters of the room between them, about 20,000 tokens, twice what it's given with
+the question, counting what it read before it waited at a call of an app's tool, then the model is told
+it has read enough and to answer with what it has. An answer makes at most 20 calls, of these and [apps'
+tools](#apps) together, then the model is told to answer with what it has, and they share the answer's
+limit of tokens, so a model that spends them all reading is cut short as any other answer is. Claude,
+GPT and Grok, the models the models file lists, are given the tools, with nothing to turn on; Workers
+AI's models aren't, nor is a model kept from before Ember offered its own, or a test question, and a
+model that stops taking the tools is asked again without them: one refused only once it has called them
+answers without them, told what its calls found, in the tokens, and with the web searches and pages, the
+answer has left. Each call has the model read the conversation again, with all it has read since, so an
+answer that reads the room costs that many more tokens read. A picture or a link that only the tools
+found shows as a link, as the rule above has it, since the card and the preview are only of addresses in
+the messages @ember read with the question.
 
 @ember can also show cards under its answer, as a chat bot's [Slack-compatible
 webhook](slack-webhooks.md) does, for where something stands, a report, options to compare, a table or
@@ -1033,7 +1088,7 @@ when it's on again, in the open rooms there are then.
 
 What an agent, or @ember, reads stays in the conversation it's asked in, by Ember's code rather than
 its instructions. It's asked only in a room or DM it's in, and reads that one alone: the conversation
-it's given, and what the room's search finds, which searches no other room. So nothing said in a DM or
+it's given, and what the room's tools find, which read no other room. So nothing said in a DM or
 a private room reaches another room through it, or anyone who isn't there, even someone who is in both
 asking elsewhere. Agents join the rooms open to everyone; a private room or a DM has one only when its
 people add it, and a DM's people never change, so nobody can put an agent in someone else's. An agent
@@ -1054,6 +1109,43 @@ it, which a click copies, what it does, the rooms it shares with whoever is look
 room, and a button that starts a DM with it. People who aren't administrators are listed only the
 agents anyone can ask. Administrators are listed the ones kept for them too, marked Admins only or
 Admin DMs only, with a link to each agent's page and to New agent.
+
+#### In a room's conversation
+
+While Ember AI is on, an administrator can make @ember, or an agent, part of a room's conversation,
+under AI in the conversation in the room's settings: one a room, of those in the room that anyone can
+ask, so not one kept for administrators. It then reads every message people write there, in the
+room's timeline and in its threads, and joins in when it can help, as a teammate would, without anyone
+mentioning it. Everyone in the room sees which it is, after the room's name in its header and in the
+room's settings. Only administrators pick it or take it out, as they turn Huddles and Room-wide mentions
+on or off.
+
+It doesn't answer every message. Once the room has been quiet for 3 seconds, with nobody typing, it
+reads what's new there in one question to its model, which is told that nobody asked it anything: to
+reply when someone talks to it, by name or not, asks something it can help with, or has something
+useful to add to, and otherwise to stay quiet, which posts nothing. Someone counts as typing until
+their app has said nothing of it for 5 seconds, as the apps show it, so a draft left unsent doesn't
+hold it back. A busy room is read at least every 15 seconds, however much people write. A thread is a conversation of its own, answered in the thread.
+While it's answering there it reads nothing more, and once it's done it reads what came meanwhile. A
+mention still answers at once, as ever, and a turn it was taking as someone mentioned it posts nothing,
+since the answer reads the same messages. A message that mentions another agent, or @ember while an
+agent is the one in the conversation, is left to the one it asks, so the two don't both answer it. Each
+turn reads what's new, back to the first message it hadn't read, and what came before as a mention
+does: the room's latest 20 messages at least and 50 at most, or a thread's latest 50 replies, within the
+40,000 or so characters an answer reads. Should the last message before a lull be deleted first, it
+reads up to the latest that's left. What a room has heard and not yet read is kept
+in memory only, so a turn lost to the room's object restarting is made up by the next message.
+
+It never hears a bot's message, @ember's and the agents' among them, nor its own answers, so nothing
+can keep it talking. Nobody asked it to do anything, so it calls no app's tools and no room's tools in
+its turns, and shows nobody it's typing while its model decides whether to say anything. @ember answers
+there with its own model and dials, not those of whoever wrote last, and an agent with its own. In a
+private room, AI Gateway's logs keep nothing of what it reads, as for a question asked there. The room
+keeps the one picked while it can't be in the conversation, while Ember AI is off, or it's taken out of
+the room or kept for administrators, and it takes part again once it can. Meanwhile the room's settings
+show administrators the one picked, saying it can't join in right now, where they can pick another, or
+Nobody, and the room's header no longer names it, for everyone in the room, until it's back. Deleting
+the agent takes it out for good.
 
 #### What Ember adds around the instructions
 
@@ -1144,7 +1236,11 @@ nothing said there goes to an app unless someone in it allows it.
   it, linked to their pages, and whether the server changed it or no longer has it. Ember also finds
   a change as it goes to call a tool: it then reads the app's tools again, so the tool is set aside
   from that call on, without waiting for an administrator to read them. An app whose server has
-  come to have no tools Ember can use keeps none, which its page and the agents' say.
+  come to have no tools Ember can use keeps none, which its page and the agents' say. An agent is
+  still told of a tool set aside for it, by its name, but not what its server says of it now, and
+  never calls it: asked for what it does, the agent says that its app changed it and an
+  administrator has to pick it again on the agent's page, or that its app no longer has it, rather
+  than only that it can't.
 - **A call** is the model's to ask for and a person's to allow. Claude, GPT and Grok, which can
   search their room, are given an agent's picked tools beside that search, each named for its app and
   described in the app's own words, marked as the app's; Workers AI's models aren't given them. It never has an app's address or token: it names a tool
@@ -1160,7 +1256,8 @@ nothing said there goes to an app unless someone in it allows it.
   tool answers with, go to the room as ever. The answer goes on from there, and waits again at the
   next call, up to 20 calls an answer, all within the time and tokens its levels give it. While a
   call runs, the room's typing line names it after the agent's name, as in "Recap is using Linear:
-  list_issues", or "Recap is searching this room" while it searches the room; nothing of that is kept. A model whose
+  list_issues", or "Recap is searching this room", "is reading this room" or "is reading a thread" while it
+  reads the room; nothing of that is kept. A model whose
   provider then won't go on from a call is asked once more without the tools, told what each call came
   to, so that its answer still says what a call did. A call nobody
   answers in 15 minutes isn't run: its card says so in place of its buttons, and Ember forgets the
@@ -1855,7 +1952,10 @@ pages had them in October 2026:
   High and Long. Picking a model asks it a test question, then again at each Thinking level, each at
   most 2,000 tokens out. Each person's questions cost what the model they pick does, so add to the
   Models list only the models you're happy to pay for, and each [agent's](#ai-agents) what its own
-  model does at its own dials, whose most its page says. While Search the web is on, an answer can also
+  model does at its own dials, whose most its page says. An AI agent in a
+  [room's conversation](#in-a-rooms-conversation) asks its model once each time the room goes quiet
+  after people write there, which in a busy room can be a few times a minute, each with the room's
+  latest messages, though it writes nothing back when it has nothing to add. While Search the web is on, an answer can also
   search up to 5 times, which Anthropic charges $10 per 1,000 searches for and OpenAI
   its own price per search, and Cloudflare's Web Search API, for Grok and Workers AI's models, $0.25 per 1,000
   with its default provider, Ceramic.ai, paid with AI Gateway's credits. The results and pages it reads
